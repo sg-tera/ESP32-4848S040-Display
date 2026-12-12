@@ -4,6 +4,17 @@ English · [日本語](README.ja.md)
 
 Arduino library for the GUITION / JCZN ESP32-4848S040 with a 4-inch, 480 × 480 ST7701 panel. All examples share [Guition4848.h](src/Guition4848.h). GT911 touch and LVGL 8 are optional.
 
+## Vendor demo and hardware results
+
+**The stock `4.0_LvglWidgets.ino` sketch did not display correctly as supplied on our test unit.** It comes from `4.0inch_ESP32-4848S040.zip` on the [official GUITION / JCZN demo download site](http://pan.jczn1688.com/1). The factory firmware looked correct. After flashing the downloaded demo, colors appeared inverted and text looked blurred.
+
+| Vendor demo | DisplayTest | LVGLTouchTest |
+|:---:|:---:|:---:|
+| ![Distorted colors in the vendor demo](docs/images/vendor-demo.png) | ![Correct color bars and fine lines](docs/images/display-test.png) | ![Tap counter and slider on the GT911 touch test](docs/images/lvgl-touch.png) |
+| Distorted colors and blurred text | Correct output with type9 at 8 MHz | GT911 touch input working |
+
+The photos show different sketches running on the same device. The banding in the middle photo was not visible to the naked eye. The vendor demo targets an older Arduino_GFX API. The steps below use this library’s `DisplayTest` sketch.
+
 ## Run the display test
 
 1. Download the repository ZIP from **Code → Download ZIP**. Keep it zipped.

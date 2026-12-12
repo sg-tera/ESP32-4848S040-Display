@@ -4,6 +4,17 @@
 
 GUITION / JCZN ESP32-4848S040 の4インチ液晶（ST7701、480 × 480）用のArduinoライブラリです。全サンプルが [Guition4848.h](src/Guition4848.h) を共用します。必要に応じてGT911タッチとLVGL 8も使えます。
 
+## メーカー配布デモと実機での表示結果
+
+[GUITION / JCZN 公式デモコード配布サイト](http://pan.jczn1688.com/1) の `4.0inch_ESP32-4848S040.zip` に含まれる **`4.0_LvglWidgets.ino` は、今回の実機ではそのままでは正常に表示できませんでした。** 工場出荷時の画面は正常でしたが、配布デモを書き込むと色が反転したように見え、文字ににじみが出ました。
+
+| メーカー配布デモ | DisplayTest | LVGLTouchTest |
+|:---:|:---:|:---:|
+| ![色が崩れた配布デモ](docs/images/vendor-demo.png) | ![正常な色帯と細線](docs/images/display-test.png) | ![タップとスライダーの動作確認](docs/images/lvgl-touch.png) |
+| 色の異常と文字のにじみ | type9・8 MHzで正常表示 | GT911のタッチ操作を確認 |
+
+同じ実機で異なるスケッチを動かした写真です。中央の写真に写る縞は肉眼では見られませんでした。配布デモは旧版のArduino_GFX向けです。以下の手順では本ライブラリの `DisplayTest` を使います。
+
 ## 表示テストを動かす
 
 1. GitHubの **Code → Download ZIP** からZIPファイルをダウンロードします。展開は不要です。
