@@ -2,7 +2,7 @@
 
 English · [日本語](README.ja.md)
 
-Arduino display setup for the GUITION / JCZN ESP32-4848S040 with a 4-inch, 480 × 480 ST7701 panel. Copy [Guition4848.h](Guition4848_DisplayTest/Guition4848.h) into your sketch to draw with Arduino_GFX. The included test checks colors, grayscale, text and one-pixel lines without LVGL. Touch input is outside the scope of this example.
+Arduino display setup for the GUITION / JCZN ESP32-4848S040 with a 4-inch, 480 × 480 ST7701 panel. Copy [Guition4848.h](Guition4848_DisplayTest/Guition4848.h) into your sketch to draw with Arduino_GFX. The included test checks colors, grayscale, text and one-pixel lines without LVGL. Optional examples support GT911 touch and LVGL 8.
 
 ## Run the display test
 
@@ -21,6 +21,42 @@ Arduino display setup for the GUITION / JCZN ESP32-4848S040 with a 4-inch, 480 �
 The top row should show black, white, red, green, blue, yellow, cyan and magenta from left to right. The gray steps should get lighter toward the right. Check the text and the vertical and horizontal stripes by eye. A camera can introduce moiré.
 
 In Serial Monitor at **115200 baud**, send `i` to invert, `n` to restore normal colors or `t` to redraw. A reboot restores normal colors.
+
+## Examples and installation
+
+The standalone display test above works directly. For the examples below, install this repository ZIP via **Sketch → Include Library → Add .ZIP Library**. Keep GFX at 1.4.9. Open **File → Examples → Guition4848** or follow the links below.
+
+| Sketch | What to try | Extra dependency |
+|---|---|---|
+| [HelloDisplay](examples/HelloDisplay/HelloDisplay.ino) | White text and a red rectangle | None |
+| [TouchPaint](examples/TouchPaint/TouchPaint.ino) | Draw with one finger. Tap the top strip to clear. | None |
+| [HelloLVGL](examples/HelloLVGL/HelloLVGL.ino) | Center a label with touch disabled | LVGL 8.3.9 |
+| [LVGLTouchTest](examples/LVGLTouchTest/LVGLTouchTest.ino) | Tap the counter, drag the slider and turn four corners green | LVGL 8.3.9 |
+
+The original display and LVGL touch tests worked on one physical board. The examples here separate the drivers into headers and use upstream LVGL. They have not been retested on hardware in this form.
+
+### Add LVGL
+
+Install **lvgl 8.3.9** in Library Manager. Copy [config/lv_conf.h](config/lv_conf.h) to `<sketchbook>/libraries/lv_conf.h`, alongside the `lvgl` directory. Back up any existing configuration first. Use a separate sketchbook if other projects depend on LVGL 9. The configuration selects 16-bit RGB565, no byte swap and Montserrat 20/28 for the test.
+
+```cpp
+#include <Guition4848LVGL.h>
+
+void setup() {
+  if (!Guition4848LVGL::begin()) {
+    while (true) delay(1000);
+  }
+  auto *label = lv_label_create(lv_scr_act());
+  lv_label_set_text(label, "Hello, LVGL!");
+  lv_obj_center(label);
+}
+
+void loop() { Guition4848LVGL::update(); }
+```
+
+[Guition4848LVGL.h](src/Guition4848LVGL.h) initializes the panel, LVGL, a 30-line buffer and optional input. Call `begin(false)` to skip touch. Call `update()` frequently from one loop. Avoid extra calls to `lv_init()` or `lv_tick_inc()`. A missing GT911 leaves the display running. Check `Guition4848LVGL::touch().address` for zero.
+
+[Guition4848Touch.h](src/Guition4848Touch.h) also works without LVGL. Create a `Guition4848Touch` object, call `begin()` once and `poll()` in your loop. Read `pressed`, `x`, and `y`. It polls the first contact at rotation 0 via Wire (SDA 19, SCL 45, addresses 0x5D and 0x14). In LVGLTouchTest, send `x`, `y` or `s` at 115200 baud to toggle horizontal mirroring, vertical mirroring or axis swapping until reset.
 
 ## Use the header in your own sketch
 
@@ -62,4 +98,4 @@ The vendor's modified Arduino_GFX 1.2.9 and upstream releases can use the same `
 
 ## License
 
-[MIT](LICENSE) for the code and documentation in this repository. Arduino_GFX and the ESP32 Arduino core are installed separately and retain their own licenses.
+The original headers, examples, configuration and documentation are [MIT licensed](LICENSE). No vendor packages, third-party libraries or firmware binaries are bundled. See [dependencies and firmware redistribution](DEPENDENCIES.md).

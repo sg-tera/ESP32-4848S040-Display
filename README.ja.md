@@ -2,7 +2,7 @@
 
 [English](README.md) · 日本語
 
-GUITION / JCZN ESP32-4848S040 の4インチ液晶（ST7701、480 × 480）をArduino IDEで使うための設定です。[Guition4848.h](Guition4848_DisplayTest/Guition4848.h) をスケッチにコピーすると、Arduino_GFXで文字や図形を描けます。付属のテストはLVGLなしで色、階調、文字、1ピクセル幅の線を確認できます。タッチ入力は含みません。
+GUITION / JCZN ESP32-4848S040 の4インチ液晶（ST7701、480 × 480）をArduino IDEで使うための設定です。[Guition4848.h](Guition4848_DisplayTest/Guition4848.h) をスケッチにコピーすると、Arduino_GFXで文字や図形を描けます。付属のテストはLVGLなしで色、階調、文字、1ピクセル幅の線を確認できます。別のサンプルでGT911タッチとLVGL 8も利用できます。
 
 ## 表示テストを動かす
 
@@ -21,6 +21,42 @@ GUITION / JCZN ESP32-4848S040 の4インチ液晶（ST7701、480 × 480）をArd
 上段は左から黒・白・赤・緑・青・黄・シアン・マゼンタの順です。グレーの帯は右へ行くほど明るくなります。文字や縦横の細線は肉眼で確認してください。撮影時にモアレが写ることがあります。
 
 シリアルモニターを **115200 baud** に設定します。`i` で色反転、`n` で通常表示、`t` で再描画できます。再起動すると通常表示に戻ります。
+
+## サンプルの選び方とインストール
+
+上の表示テストは単独で動作します。以下の例を使う場合は、リポジトリのZIPを **スケッチ → ライブラリをインクルード → .ZIP形式のライブラリをインストール** で追加してください。GFXは1.4.9を使います。**ファイル → スケッチ例 → Guition4848** または下記リンクから例を開きます。
+
+| スケッチ | 確認できること | 追加の依存関係 |
+|---|---|---|
+| [HelloDisplay](examples/HelloDisplay/HelloDisplay.ino) | 白い文字と赤い長方形を表示 | なし |
+| [TouchPaint](examples/TouchPaint/TouchPaint.ino) | 指で描画し、上端をタップして消去 | なし |
+| [HelloLVGL](examples/HelloLVGL/HelloLVGL.ino) | タッチを使わず中央にラベルを表示 | LVGL 8.3.9 |
+| [LVGLTouchTest](examples/LVGLTouchTest/LVGLTouchTest.ino) | カウントボタン、スライダー、四隅のボタンが緑になるかを確認 | LVGL 8.3.9 |
+
+元の表示テストとLVGLタッチテストは実機1台で動作を確認しました。ドライバをヘッダに分け、公式配布のLVGLを使用する今回の構成では、実機での再確認は行っていません。
+
+### LVGLを追加する
+
+ライブラリマネージャーで **lvgl 8.3.9** をインストールします。[config/lv_conf.h](config/lv_conf.h) を `<スケッチブック>/libraries/lv_conf.h` にコピーします。`lvgl` フォルダーと同じ階層です。既存の設定は先にバックアップしてください。LVGL 9を使う別のプロジェクトがある場合はスケッチブックを分けると共存できます。設定は16ビットRGB565、バイト交換なし、テスト用フォントはMontserrat 20・28です。
+
+```cpp
+#include <Guition4848LVGL.h>
+
+void setup() {
+  if (!Guition4848LVGL::begin()) {
+    while (true) delay(1000);
+  }
+  auto *label = lv_label_create(lv_scr_act());
+  lv_label_set_text(label, "Hello, LVGL!");
+  lv_obj_center(label);
+}
+
+void loop() { Guition4848LVGL::update(); }
+```
+
+[Guition4848LVGL.h](src/Guition4848LVGL.h) が液晶、LVGL、30行分の描画バッファ、タッチ入力を初期化します。表示だけなら `begin(false)` とします。同じループから定期的に `update()` を呼びます。`lv_init()` や `lv_tick_inc()` の追加呼び出しは不要です。GT911が見つからなくても表示は続きます。`Guition4848LVGL::touch().address` が0ならタッチは無効です。
+
+[Guition4848Touch.h](src/Guition4848Touch.h) はLVGLなしでも使えます。`Guition4848Touch` のオブジェクトを作成し、最初に `begin()`、ループ中に `poll()` を呼び、`pressed`、`x`、`y` を読みます。画面回転0で最初の1点を取得します。WireのSDAは19、SCLは45、探索するアドレスは0x5Dと0x14です。LVGLTouchTestではシリアルモニター（115200 baud）で `x` は左右反転、`y` は上下反転、`s` は軸交換を切り替えます。再起動で元に戻ります。
 
 ## 自分のスケッチで使う
 
@@ -62,4 +98,4 @@ void loop() {
 
 ## ライセンス
 
-このリポジトリのコードと文書には [MITライセンス](LICENSE) を適用します。別途インストールするArduino_GFXとESP32 Arduinoコアには、それぞれのライセンスが適用されます。
+独自のヘッダ、スケッチ、設定、文書は [MIT](LICENSE) です。メーカー配布物、外部ライブラリ、ビルド済みバイナリは含みません。依存先のライセンスとファームウェア再配布時の注意は [依存関係](DEPENDENCIES.md) を参照してください。
