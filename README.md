@@ -2,13 +2,14 @@
 
 English · [日本語](README.ja.md)
 
-Arduino display setup for the GUITION / JCZN ESP32-4848S040 with a 4-inch, 480 × 480 ST7701 panel. Copy [Guition4848.h](Guition4848_DisplayTest/Guition4848.h) into your sketch to draw with Arduino_GFX. The included test checks colors, grayscale, text and one-pixel lines without LVGL. Optional examples support GT911 touch and LVGL 8.
+Arduino library for the GUITION / JCZN ESP32-4848S040 with a 4-inch, 480 × 480 ST7701 panel. All examples share [Guition4848.h](src/Guition4848.h). GT911 touch and LVGL 8 are optional.
 
 ## Run the display test
 
-1. Download the repository ZIP from **Code → Download ZIP** and extract it.
+1. Download the repository ZIP from **Code → Download ZIP**. Keep it zipped.
 2. In Arduino IDE, install the exact versions below and select the board options. Recheck PSRAM after switching core versions.
-3. Open [Guition4848_DisplayTest.ino](Guition4848_DisplayTest/Guition4848_DisplayTest.ino) with its header in the same folder. Select the port and upload.
+3. Install the ZIP via **Sketch → Include Library → Add .ZIP Library**.
+4. Open **File → Examples → Guition4848 → DisplayTest**, select the port and upload.
 
 | Arduino IDE setting | Tested value |
 |---|---|
@@ -24,10 +25,11 @@ In Serial Monitor at **115200 baud**, send `i` to invert, `n` to restore normal 
 
 ## Examples and installation
 
-The standalone display test above works directly. For the examples below, install this repository ZIP via **Sketch → Include Library → Add .ZIP Library**. Keep GFX at 1.4.9. Open **File → Examples → Guition4848** or follow the links below.
+All five sketches are available under **File → Examples → Guition4848** after installation.
 
 | Sketch | What to try | Extra dependency |
 |---|---|---|
+| [DisplayTest](examples/DisplayTest/DisplayTest.ino) | Check colors, grayscale, text and one-pixel lines | None |
 | [HelloDisplay](examples/HelloDisplay/HelloDisplay.ino) | White text and a red rectangle | None |
 | [TouchPaint](examples/TouchPaint/TouchPaint.ino) | Draw with one finger. Tap the top strip to clear. | None |
 | [HelloLVGL](examples/HelloLVGL/HelloLVGL.ino) | Center a label with touch disabled | LVGL 8.3.9 |
@@ -60,10 +62,10 @@ void loop() { Guition4848LVGL::update(); }
 
 ## Use the header in your own sketch
 
-Copy only `Guition4848.h` next to your new `.ino`. This example draws white text and a red rectangle on black.
+With the library installed, use this sketch to draw white text and a red rectangle on black.
 
 ```cpp
-#include "Guition4848.h"
+#include <Guition4848.h>
 
 void setup() {
   Serial.begin(115200);

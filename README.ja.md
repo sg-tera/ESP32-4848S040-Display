@@ -2,13 +2,14 @@
 
 [English](README.md) · 日本語
 
-GUITION / JCZN ESP32-4848S040 の4インチ液晶（ST7701、480 × 480）をArduino IDEで使うための設定です。[Guition4848.h](Guition4848_DisplayTest/Guition4848.h) をスケッチにコピーすると、Arduino_GFXで文字や図形を描けます。付属のテストはLVGLなしで色、階調、文字、1ピクセル幅の線を確認できます。別のサンプルでGT911タッチとLVGL 8も利用できます。
+GUITION / JCZN ESP32-4848S040 の4インチ液晶（ST7701、480 × 480）用のArduinoライブラリです。全サンプルが [Guition4848.h](src/Guition4848.h) を共用します。必要に応じてGT911タッチとLVGL 8も使えます。
 
 ## 表示テストを動かす
 
-1. GitHubの **Code → Download ZIP** からダウンロードして展開します。
+1. GitHubの **Code → Download ZIP** からZIPファイルをダウンロードします。展開は不要です。
 2. Arduino IDEで次のバージョンをインストールし、ボードを設定します。コアを変更した後はPSRAMの設定を再確認してください。
-3. ヘッダを同じフォルダーに置いたまま [Guition4848_DisplayTest.ino](Guition4848_DisplayTest/Guition4848_DisplayTest.ino) を開き、ポートを選んで書き込みます。
+3. **スケッチ → ライブラリをインクルード → .ZIP形式のライブラリをインストール** でZIPを追加します。
+4. **ファイル → スケッチ例 → Guition4848 → DisplayTest** を開き、ポートを選んで書き込みます。
 
 | Arduino IDEの設定 | 動作確認済みの値 |
 |---|---|
@@ -24,10 +25,11 @@ GUITION / JCZN ESP32-4848S040 の4インチ液晶（ST7701、480 × 480）をArd
 
 ## サンプルの選び方とインストール
 
-上の表示テストは単独で動作します。以下の例を使う場合は、リポジトリのZIPを **スケッチ → ライブラリをインクルード → .ZIP形式のライブラリをインストール** で追加してください。GFXは1.4.9を使います。**ファイル → スケッチ例 → Guition4848** または下記リンクから例を開きます。
+インストール後は **ファイル → スケッチ例 → Guition4848** から5つの例を開けます。
 
 | スケッチ | 確認できること | 追加の依存関係 |
 |---|---|---|
+| [DisplayTest](examples/DisplayTest/DisplayTest.ino) | 色、階調、文字、1ピクセル幅の線を確認 | なし |
 | [HelloDisplay](examples/HelloDisplay/HelloDisplay.ino) | 白い文字と赤い長方形を表示 | なし |
 | [TouchPaint](examples/TouchPaint/TouchPaint.ino) | 指で描画し、上端をタップして消去 | なし |
 | [HelloLVGL](examples/HelloLVGL/HelloLVGL.ino) | タッチを使わず中央にラベルを表示 | LVGL 8.3.9 |
@@ -60,10 +62,10 @@ void loop() { Guition4848LVGL::update(); }
 
 ## 自分のスケッチで使う
 
-新しい `.ino` と同じフォルダーに `Guition4848.h` だけをコピーします。次の例では黒い背景に白い文字と赤い長方形を描きます。
+ライブラリのインストール後、新しいスケッチに次のコードを書くと、黒い背景に白い文字と赤い長方形を描けます。
 
 ```cpp
-#include "Guition4848.h"
+#include <Guition4848.h>
 
 void setup() {
   Serial.begin(115200);
